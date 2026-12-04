@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WORDGRAFT — Tactile Word-Mutation Game</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD Header -->
+    <header class="topbar" id="topbar">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <div class="brand-text">
+          <span class="brand-name">WORDGRAFT</span>
+          <span class="brand-sub" id="brand-sub">Letterpress Word Evolution</span>
+        </div>
+      </div>
+
+      <div class="hud-stats" id="hud-stats">
+        <div class="stat-pill stat-score">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-pill stat-combo" id="hud-combo-pill">
+          <span class="stat-label" id="hud-combo-label">COMBO</span>
+          <span class="stat-value" id="hud-combo">x1</span>
+        </div>
+        <div class="stat-pill stat-timer" id="hud-timer-pill">
+          <span class="stat-label" id="hud-time-label">TIME</span>
+          <span class="stat-value" id="hud-time">1:30</span>
+          <div class="timer-track"><div class="timer-fill" id="hud-timer-fill"></div></div>
+          <span class="time-gain-pop hidden" id="time-gain-pop">+5s</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-rules" aria-label="How to play">? Rules</button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: Title & How-to-Play Cover -->
+    <main class="screen screen-title" id="screen-title" aria-label="Wordgraft title and how to play">
+      <section class="title-card">
+        <div class="title-eyebrow">ORIGINAL WORD-MUTATION PUZZLE · OFFLINE LEXICON (39,200+ WORDS)</div>
+        <div class="logo-tiles" aria-label="WORDGRAFT">
+          <span class="logo-tile">W</span>
+          <span class="logo-tile">O</span>
+          <span class="logo-tile">R</span>
+          <span class="logo-tile">D</span>
+          <span class="logo-tile accent">G</span>
+          <span class="logo-tile accent">R</span>
+          <span class="logo-tile accent">A</span>
+          <span class="logo-tile accent">F</span>
+          <span class="logo-tile accent">T</span>
+        </div>
+        <p class="title-tagline">Mutate one living word into a chain — 1 or 2 letter edits at a time.</p>
+
+        <!-- Visual Wordplay Twist Demo -->
+        <div class="twist-showcase" aria-label="Example word graft chain">
+          <div class="demo-step">
+            <div class="demo-word">
+              <span>S</span><span>T</span><span>O</span><span>N</span><span>E</span>
+            </div>
+            <span class="demo-tag tag-start">START WORD</span>
+          </div>
+          <span class="demo-arrow" aria-hidden="true">→</span>
+          <div class="demo-step">
+            <div class="demo-word">
+              <span>S</span><span>T</span><span>O</span><span class="hl-swap">V</span><span>E</span>
+            </div>
+            <span class="demo-tag tag-swap">SWAP N→V · +110</span>
+          </div>
+          <span class="demo-arrow" aria-hidden="true">→</span>
+          <div class="demo-step">
+            <div class="demo-word">
+              <span>S</span><span class="hl-double">H</span><span>O</span><span>V</span><span>E</span><span class="hl-gold">L</span>
+            </div>
+            <span class="demo-tag tag-double">DOUBLE GRAFT · x2 · +540 · +2s</span>
+          </div>
+        </div>
+
+        <!-- Crystal-clear Rules & Controls Grid -->
+        <div class="rules-grid">
+          <article class="rule-card">
+            <div class="rule-num">1</div>
+            <div>
+              <h3>Graft 1 or 2 Letters</h3>
+              <p><strong>SWAP</strong> a letter, <strong>INSERT</strong> into any <code>+</code> slot, or <strong>TRIM</strong> a letter using your 7-tile Supply Tray. No repeated words.</p>
+            </div>
+          </article>
+          <article class="rule-card">
+            <div class="rule-num">2</div>
+            <div>
+              <h3>Double Grafts &amp; Relics</h3>
+              <p>Land <strong>2 edits in one word</strong> for <strong>1.5× score &amp; +2s</strong>. Use <strong>Gold (×2)</strong> &amp; <strong>Clock (+3s)</strong> tiles and clear <strong>Forge Bounties</strong>.</p>
+            </div>
+          </article>
+          <article class="rule-card">
+            <div class="rule-num">3</div>
+            <div>
+              <h3>Type or Click Freely</h3>
+              <p><strong>Keyboard:</strong> type the new word &amp; press <code>Enter</code> (<code>Tab</code> = First-Letter Hint, <code>Esc</code> = Clear). <strong>Mouse/Touch:</strong> tap tray tile → letter or <code>+</code> slot.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Local Career Milestones Ledger -->
+        <div class="career-strip" id="title-career-strip" aria-label="Career milestones">
+          <div class="career-item">
+            <span class="career-k">BEST SCORE</span>
+            <strong class="career-v" id="career-best-score">0</strong>
+          </div>
+          <div class="career-item">
+            <span class="career-k">WIN STREAK</span>
+            <strong class="career-v" id="career-streak">0</strong>
+          </div>
+          <div class="career-item">
+            <span class="career-k">BEST CHAIN</span>
+            <strong class="career-v" id="career-best-chain">0 words</strong>
+          </div>
+          <div class="career-item">
+            <span class="career-k">LONGEST WORD</span>
+            <strong class="career-v" id="career-longest-word">—</strong>
+          </div>
+        </div>
+
+        <div class="title-cta-row">
+          <button type="button" class="btn-primary btn-lg" id="btn-start">START 90s ROUND</button>
+          <button type="button" class="btn-secondary btn-lg" id="btn-daily">Daily Challenge</button>
+          <button type="button" class="btn-secondary btn-lg" id="btn-tutorial">Guided Tutorial</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: Active Play & Guided Tutorial Workbench -->
+    <main class="screen screen-play hidden" id="screen-play" aria-label="Active Wordgraft round">
+      <!-- Guided Tutorial Banner (visible during hands-on walkthrough) -->
+      <section class="tutorial-bar hidden" id="tutorial-bar" aria-live="polite">
+        <div class="tutorial-left">
+          <span class="tutorial-kicker" id="tutorial-kicker">STEP 1 OF 2 · SINGLE SWAP</span>
+          <span class="tutorial-prompt" id="tutorial-prompt">Click the glowing 'V' tile in your Supply Tray</span>
+        </div>
+        <div class="tutorial-right">
+          <span class="tutorial-clock-badge">CLOCK PAUSED</span>
+          <button type="button" class="btn-skip-tut" id="btn-skip-tutorial">Skip Guide</button>
+        </div>
+      </section>
+
+      <!-- Forge Bounty Bar (visible during timed play) -->
+      <section class="bounty-bar" id="bounty-bar">
+        <div class="bounty-left">
+          <span class="bounty-kicker">FORGE BOUNTY</span>
+          <span class="bounty-text" id="bounty-text">Forge a 6+ letter word</span>
+        </div>
+        <div class="bounty-right">
+          <span class="bounty-reward">+250 pts · +4s</span>
+          <span class="bounty-count" id="bounty-count">0 cleared</span>
+        </div>
+      </section>
+
+      <!-- Chain Evolution Trail -->
+      <section class="chain-strip" aria-label="Word evolution chain">
+        <div class="chain-header">
+          <span class="section-kicker">WORD CHAIN <span class="seed-inline" id="play-seed-badge">· Seed #1</span></span>
+          <span class="chain-meta" id="chain-count">0 words forged</span>
+        </div>
+        <div class="chain-list" id="chain-list"></div>
+      </section>
+
+      <!-- Live Word Workbench -->
+      <section class="workbench" id="workbench">
+        <!-- Floating Score & Spark FX Layer -->
+        <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+        <div class="workbench-top">
+          <span class="section-kicker" id="workbench-mode-hint">CLICK A SUPPLY TILE TO SWAP/INSERT · CLICK A LETTER TO TRIM · OR TYPE DIRECTLY</span>
+          <div class="event-toast" id="event-toast" aria-live="polite"></div>
+        </div>
+
+        <!-- Big Interactive Letterpress Tiles -->
+        <div class="live-word-stage" id="live-word-stage" aria-label="Live word tiles"></div>
+
+        <!-- Tutorial Complete Callout (shown after step 2 finishes) -->
+        <div class="tutorial-complete-box hidden" id="tutorial-complete-box">
+          <div class="tut-done-text">
+            <strong>Masterful Graft!</strong> You chained <code>STONE → STOVE → SHOVEL</code> with a Gold Double Graft. Ready for the real 90-second clock?
+          </div>
+          <button type="button" class="btn-primary" id="btn-begin-timed">BEGIN 90s TIMED ROUND</button>
+        </div>
+
+        <!-- Live Draft Input + Validation Feedback -->
+        <div class="draft-panel" id="draft-panel">
+          <div class="draft-input-wrap">
+            <label for="draft-input" class="sr-only">Type candidate word</label>
+            <input
+              id="draft-input"
+              class="draft-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="12"
+              placeholder="Type mutated word..."
+            >
+            <button type="button" class="btn-clear-inline" id="btn-clear-draft" title="Clear draft (Esc)">Clear</button>
+          </div>
+          <div class="feedback-pill neutral" id="feedback-pill">
+            <span id="feedback-badge" class="fb-badge">READY</span>
+            <span id="feedback-text" class="fb-text">Change 1 or 2 letters from the live word</span>
+          </div>
+        </div>
+
+        <!-- Non-Spoiler First-Letter Hint Banner -->
+        <div class="hint-banner hidden" id="hint-banner">
+          <span class="hint-label">FIRST-LETTER NUDGE</span>
+          <span class="hint-body" id="hint-body"></span>
+        </div>
+      </section>
+
+      <!-- Supply Tray & Primary Actions -->
+      <section class="tray-section" aria-label="Supply letter tray">
+        <div class="tray-header">
+          <span class="section-kicker">SUPPLY TRAY · PICK TILES FOR SWAPS &amp; INSERTS</span>
+          <span class="tray-legend">
+            <span class="legend-chip chip-gold">★ GOLD ×2</span>
+            <span class="legend-chip chip-clock">+3s CLOCK</span>
+          </span>
+        </div>
+
+        <div class="supply-tray" id="supply-tray"></div>
+
+        <div class="action-bar">
+          <button type="button" class="btn-primary btn-forge" id="btn-forge" disabled>
+            FORGE WORD <kbd>Enter</kbd>
+          </button>
+          <button type="button" class="btn-secondary" id="btn-hint">
+            Hint (<span id="hints-left">3</span>) <kbd>Tab</kbd>
+          </button>
+          <button type="button" class="btn-secondary" id="btn-reroll">
+            Reroll Tray <span class="cost-tag">-3s</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 3: End-of-Round Summary -->
+    <main class="screen screen-end hidden" id="screen-end" aria-label="Round complete summary">
+      <section class="end-card">
+        <div class="end-header">
+          <div class="rank-seal" id="end-rank-seal">
+            <span class="rank-letter" id="end-rank-letter">S</span>
+          </div>
+          <div class="end-headline">
+            <div class="end-eyebrow">ROUND COMPLETE · <span id="end-seed-label">SEED #1</span></div>
+            <h1 class="end-rank-title" id="end-rank-title">Master Wordsmith</h1>
+            <div class="end-score-row">
+              <span class="end-score" id="end-score">0</span>
+              <span class="end-pts-label">POINTS</span>
+              <div class="record-badges" id="end-record-badges"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-stats-grid">
+          <div class="sum-stat">
+            <span class="sum-label">WORDS FORGED</span>
+            <span class="sum-val" id="sum-words">0</span>
+            <span class="sum-sub" id="sum-doubles">0 double grafts</span>
+          </div>
+          <div class="sum-stat">
+            <span class="sum-label">BEST GRAFT</span>
+            <span class="sum-val" id="sum-best-word">—</span>
+            <span class="sum-sub" id="sum-best-pts">+0 pts</span>
+          </div>
+          <div class="sum-stat">
+            <span class="sum-label">LONGEST WORD</span>
+            <span class="sum-val" id="sum-longest">—</span>
+            <span class="sum-sub" id="sum-combo">Peak x1 combo</span>
+          </div>
+          <div class="sum-stat">
+            <span class="sum-label">BOUNTIES</span>
+            <span class="sum-val" id="sum-bounties">0</span>
+            <span class="sum-sub" id="sum-career-streak">Win streak: 0</span>
+          </div>
+        </div>
+
+        <div class="end-chain-box">
+          <div class="end-chain-header">
+            <span class="section-kicker">YOUR FORGED WORD EVOLUTION</span>
+            <button type="button" class="btn-copy-chain" id="btn-copy-chain">Copy Word Chain</button>
+          </div>
+          <div class="end-chain-list" id="end-chain-list"></div>
+        </div>
+
+        <div class="end-actions">
+          <button type="button" class="btn-primary btn-lg" id="btn-play-again">PLAY NEW ROUND</button>
+          <button type="button" class="btn-secondary btn-lg" id="btn-replay-seed">Replay Same Seed</button>
+          <button type="button" class="btn-secondary btn-lg" id="btn-back-title">HOW TO PLAY</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Rules Modal (in-round quick reference, pauses clock) -->
+    <div class="modal-backdrop hidden" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rules-modal-title">How to Play WORDGRAFT</h2>
+          <button type="button" class="icon-btn" id="btn-close-rules">Close</button>
+        </div>
+        <ul class="modal-rules-list">
+          <li><strong>Mutate the Live Word:</strong> Make <strong>1 or 2 edits</strong> per move — <strong>SWAP</strong> a letter, <strong>INSERT</strong> a letter, or <strong>TRIM</strong> a letter — using letters from your 7-tile Supply Tray.</li>
+          <li><strong>Double Grafts (2 Edits):</strong> Combining 2 edits in one word (like <code>STONE → SHOVEL</code>) scores <strong>1.5× points</strong>, climbs your <strong>Combo Multiplier (up to ×4 OVERDRIVE)</strong>, and adds <strong>+2 seconds</strong>.</li>
+          <li><strong>Special Tiles &amp; Bounties:</strong> <strong>★ Gold Tiles</strong> double points (×2). <strong>+3s Clock Tiles</strong> add 3 seconds. Clear the top <strong>Forge Bounty</strong> for <strong>+250 pts &amp; +4s</strong> (clock caps at 1:30).</li>
+          <li><strong>First-Letter Hints:</strong> Pressing <code>Tab</code> or clicking <strong>Hint</strong> gives a non-spoiler nudge (edit type + starting letter + length) without giving away the answer.</li>
+          <li><strong>Controls:</strong> Simply <strong>type &amp; press Enter</strong> on keyboard, OR <strong>click a Supply Tile</strong> then click a word letter to Swap or a <code>+</code> slot to Insert. Click a word letter with no tray tile selected to Trim.</li>
+        </ul>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" id="btn-resume-rules">Got It — Back to Forge</button>
+        </div>
+      </div>
+    </div>
+
+    <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
