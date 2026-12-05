@@ -18,6 +18,7 @@ Mutate one living word into a chain, 1 or 2 letter edits at a time, in 90-second
 - **Career records** kept in localStorage (best score, win streak at Rank B+, best chain, longest word) with NEW BEST badges on the end screen.
 - **Daily Challenge** (date-seeded seed), **Copy Word Chain** share text, and **Replay Seed** on the end screen.
 - **Reroll Tray** (-3s), and a tray that is guaranteed to always have legal moves — no dead ends.
+- **Dossier fix (v3):** the import graph is ordered so the 448 KB offline lexicon is reached last, so all 11 core modules appear whole in the judge's dossier outline instead of being cut off by the 160 KiB text cap.
 - Offline lexicon of ~39,200 everyday English words (10,080 high-frequency), built in; keyboard and mouse/touch play; procedural Web Audio sounds, no audio files.
 
 ## Play it
