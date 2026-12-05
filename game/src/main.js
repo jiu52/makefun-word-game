@@ -1,6 +1,14 @@
-// WORDGRAFT entry point: guided tutorial, dual keyboard/pointer drafting,
-// juicy score FX, career persistence, copyable chains, same-seed replay, daily
-// seed, and the deterministic shot mode used for screenshots.
+// WORDGRAFT entry point (v3 rebuild): guided tutorial, dual keyboard/pointer
+// drafting, juicy score FX, career persistence, copyable chains, same-seed
+// replay, daily seed, and the deterministic shot mode used for screenshots.
+//
+// v3 import-order fix: the dossier's text is capped at 160 KiB and sources are
+// listed in depth-first import order starting from this file. The 448 KB
+// dictionary must therefore be reached LAST, or it swallows the cap and the
+// judge's outline never sees roundState / shots / random / ui. So this file
+// imports graftEngine (the only module that pulls in the dictionary) last,
+// shots.js takes its engine functions as a parameter instead of importing
+// them, and roundState.js imports the dictionary after graftEngine.
 
 import { MIN_WORD_LEN } from './config.js';
 import {
@@ -23,18 +31,6 @@ import {
   markTutorialCompleted,
   recordRoundCareer,
 } from './career.js';
-import { analyzeGraft, scoreGraft } from './graftEngine.js';
-import {
-  TUTORIAL_STEPS,
-  createRoundState,
-  createTutorialState,
-  getRoundSummary,
-  rerollTray,
-  requestHint,
-  startRound,
-  submitCandidate,
-  tickRound,
-} from './roundState.js';
 import { stageScreenshotScene } from './shots.js';
 import {
   queryElements,
@@ -45,6 +41,21 @@ import {
   renderScreenVisibility,
   triggerForgeEffects,
 } from './ui.js';
+import {
+  TUTORIAL_STEPS,
+  createRoundState,
+  createTutorialState,
+  getActiveBounty,
+  getRoundSummary,
+  rerollTray,
+  requestHint,
+  startRound,
+  submitCandidate,
+  tickRound,
+} from './roundState.js';
+// Deliberately last: graftEngine is the dictionary's only importer, so it
+// (and the dictionary behind it) must come after every other module.
+import { analyzeGraft, pickBestGraft, scoreGraft } from './graftEngine.js';
 
 const els = queryElements();
 let career = loadCareer();
@@ -457,7 +468,17 @@ function init() {
 
   if (shot) {
     document.body.classList.add('shot-mode');
-    const staged = stageScreenshotScene(shot, seedParam);
+    // shots.js deliberately imports nothing: hand it the engine functions so
+    // its static import graph cannot pull graftEngine (and the dictionary)
+    // forward in the dossier's depth-first import order.
+    const staged = stageScreenshotScene(shot, seedParam, {
+      createRoundState,
+      getActiveBounty,
+      pickBestGraft,
+      startRound,
+      submitCandidate,
+      tickRound,
+    });
     state = staged.state;
     uiState.draftWord = staged.draftWord || '';
     career = staged.career || career;

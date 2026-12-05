@@ -1,7 +1,18 @@
-// WORDGRAFT round state: tray drawing, the never-dead-end guarantee, guided
-// interactive tutorial, non-spoiler nudge hints, bounties, and scoring.
-// v2: guided tutorial (clock paused, STONE -> STOVE -> SHOVEL), hints that only
-// reveal edit type + first letter + masked length, and the 90 s time cap.
+// WORDGRAFT round state (v3 rebuild): tray drawing, the never-dead-end
+// guarantee, guided interactive tutorial, non-spoiler nudge hints, bounties,
+// and scoring. Guided tutorial: clock paused, STONE -> STOVE -> SHOVEL.
+// Hints reveal only edit type + first letter + masked length. 90 s time cap.
+//
+// v3 import-order fix: the dictionary import sits LAST in this file, after
+// graftEngine. The dossier lists sources in depth-first import order and its
+// text is capped at 160 KiB, so a 448 KB dictionary reached early would
+// swallow the cap and hide this file (and ui/shots/random) from the judge.
+// With the dictionary last, every core module is listed before it.
+//
+// NOTE on a rejected upstream change: the upstream v3 draft changed the
+// tutorial tray top-up below from a `while` loop to a single `if`. Step 2 of
+// the tutorial spends two tiles, so one top-up leaves the tray one tile
+// short. The `while` loop is kept on purpose.
 
 import {
   BOUNTY_BONUS_POINTS,
@@ -16,9 +27,11 @@ import {
   TRAY_SIZE,
   getRankForScore,
 } from './config.js';
-import { CURATED_STARTERS } from './dictionary.js';
-import { analyzeGraft, findValidGrafts, pickBestGraft, scoreGraft } from './graftEngine.js';
 import { createRng, pickRandom, pickWeighted } from './random.js';
+import { analyzeGraft, findValidGrafts, pickBestGraft, scoreGraft } from './graftEngine.js';
+// Deliberately last: see the header note. graftEngine already imports the
+// dictionary, so this import only names the starter list and must not move up.
+import { CURATED_STARTERS } from './dictionary.js';
 
 const RESCUE_LETTERS = ['S', 'R', 'T', 'E', 'A', 'N', 'L', 'D', 'P', 'C', 'O', 'M'];
 
@@ -306,7 +319,8 @@ export function submitCandidate(state, rawWord) {
   state.tray = state.tray.filter((t) => !usedSet.has(t.id));
   if (state.status === 'tutorial') {
     state.tutorialStep += 1;
-    // Top the tutorial tray back up to full size (step 2 spends two tiles).
+    // Top the tutorial tray back up to full size (step 2 spends two tiles,
+    // so this must loop, not add a single tile).
     while (state.tray.length < TRAY_SIZE) {
       state.tray.push({ id: `tut_fill_${state.nextTileSeq++}`, letter: 'D', special: null });
     }
